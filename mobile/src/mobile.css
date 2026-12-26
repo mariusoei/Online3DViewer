@@ -1,0 +1,43 @@
+html, body
+{
+	overscroll-behavior: none;
+	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body
+{
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+input, textarea
+{
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+div.main_viewer canvas
+{
+	touch-action: none;
+}
+
+button.mobile_open_button
+{
+	color: var(--ov_button_text_color);
+	background: var(--ov_button_color);
+	font: inherit;
+	font-size: 20px;
+	padding: 14px 28px;
+	border: 0px;
+	border-radius: 5px;
+}
+
+a.mobile_licenses
+{
+	font-size: 14px;
+	padding: 12px;
+	margin-top: 16px;
+	display: inline-block;
+}

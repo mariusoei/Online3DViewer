@@ -1,0 +1,38 @@
+{
+  "name": "online-3d-viewer-mobile",
+  "version": "0.19.0",
+  "private": true,
+  "description": "Capacitor wrapper (iOS and Android) around Online 3D Viewer",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "npm --prefix .. run build_website && node scripts/build-web.mjs",
+    "sync": "npm run build && cap sync",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser-smoke.mjs",
+    "assets": "node scripts/generate-assets.mjs",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/share": "9.0.3",
+    "draco3d": "1.5.7",
+    "occt-import-js": "0.0.22",
+    "rhino3dm": "8.17.0",
+    "web-ifc": "0.0.68"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "sharp": "0.35.6"
+  }
+}

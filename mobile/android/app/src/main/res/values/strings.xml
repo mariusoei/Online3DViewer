@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Online 3D Viewer</string>
+    <string name="title_activity_main">Online 3D Viewer</string>
+    <string name="package_name">de.mariusoei.online3dviewer</string>
+    <string name="custom_url_scheme">de.mariusoei.online3dviewer</string>
+</resources>

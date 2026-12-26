@@ -1,0 +1,116 @@
+name: Mobile
+
+on:
+  push:
+    branches: [ feat/capacitor-mobile-app ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix mobile ci
+      - name: Test
+        run: |
+          npm test
+          npm run lint
+          npm --prefix mobile test
+      - name: Build web app and sync
+        run: npm --prefix mobile run sync
+      - name: Build APK
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Verify APK
+        run: |
+          apk=mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/aapt2" dump badging "$apk" | grep -E '^(package|minSdk|sdkVersion|targetSdk|uses-permission|application-label:)'
+          mkdir -p artifacts
+          cp "$apk" artifacts/online-3d-viewer-debug.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: online-3d-viewer-android-debug
+          path: artifacts/online-3d-viewer-debug.apk
+          if-no-files-found: error
+
+  ios:
+    name: iOS unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix mobile ci
+      - name: Build web app and sync
+        run: npm --prefix mobile run sync
+      - name: Archive for devices without signing
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild archive -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' | tee "$RUNNER_TEMP/archive.log" | grep -E '(error|warning: unre|ARCHIVE)' 
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p artifacts "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/ipa/Payload/"
+          test -f "$RUNNER_TEMP/ipa/Payload/App.app/public/index.html"
+          test -f "$RUNNER_TEMP/ipa/Payload/App.app/PrivacyInfo.xcprivacy"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/artifacts/online-3d-viewer-unsigned.ipa" Payload)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: online-3d-viewer-ios-unsigned
+          path: artifacts/online-3d-viewer-unsigned.ipa
+          if-no-files-found: error
+      - name: Build for the simulator
+        working-directory: mobile/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/simulator.log" | grep -E '(error|BUILD)'
+          cd "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator"
+          zip -qry "$GITHUB_WORKSPACE/artifacts/online-3d-viewer-simulator.zip" App.app
+      # Starts the app in the simulator and loads sample models, including all formats that need a bundled library.
+      - name: Smoke test in the simulator
+        run: bash mobile/scripts/ios-smoke-test.sh "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/App.app" artifacts/simulator
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: online-3d-viewer-ios-simulator
+          path: |
+            artifacts/online-3d-viewer-simulator.zip
+            artifacts/simulator
+          if-no-files-found: warn
+      - name: Show build log on failure
+        if: failure()
+        run: tail -n 80 "$RUNNER_TEMP"/*.log

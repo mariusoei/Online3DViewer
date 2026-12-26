@@ -1,0 +1,11 @@
+{
+  "appId": "de.mariusoei.online3dviewer",
+  "appName": "Online 3D Viewer",
+  "webDir": "www",
+  "backgroundColor": "#2a2b2e",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

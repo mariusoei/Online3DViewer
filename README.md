@@ -22,3 +22,8 @@ Online 3D Viewer (https://3dviewer.net) is a free and open source web solution t
 ## External Libraries
 
 Online 3D Viewer uses these wonderful libraries: [three.js](https://github.com/mrdoob/three.js), [pickr](https://github.com/Simonwep/pickr), [fflate](https://github.com/101arrowz/fflate), [draco](https://github.com/google/draco), [rhino3dm](https://github.com/mcneel/rhino3dm), [web-ifc](https://github.com/tomvandig/web-ifc), [occt-import-js](https://github.com/kovacsv/occt-import-js).
+
+
+## Mobile app (this fork)
+
+The [`mobile`](mobile) folder of this fork contains an offline iOS and Android app that wraps the website with [Capacitor](https://capacitorjs.com). It is not affiliated with 3dviewer.net. The original source code is unchanged. The mobile additions are also available under the MIT license, the copyright of the original project remains with Viktor Kovacs. See [mobile/README.md](mobile/README.md) for details.
